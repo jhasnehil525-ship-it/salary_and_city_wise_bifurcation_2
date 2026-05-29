@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a23;
+    --border: #252a36;
+    --accent: #f5a623;
+    --accent2: #4fd1c5;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --success: #34d399;
+    --error: #f87171;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #1a1f2e 0%, #0d0f14 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-icon {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+
+  .header-text p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  .step-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .step-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--border);
+    transition: background 0.2s;
+  }
+
+  .step-card.loaded::before { background: var(--success); }
+  .step-card:hover { border-color: var(--accent); }
+  .step-card:hover::before { background: var(--accent); }
+
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .step-desc {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .step-status {
+    margin-top: 12px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-status.idle { color: var(--muted); }
+  .step-status.loaded { color: var(--success); }
+
+  .upload-area {
+    border: 1.5px dashed var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all 0.2s;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .upload-area:hover { border-color: var(--accent); color: var(--accent); }
+  .upload-area.dragover { border-color: var(--accent2); background: rgba(79,209,197,0.05); }
+
+  input[type="file"] { display: none; }
+
+  .run-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .run-section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .run-section p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.7;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .btn-primary:hover { background: #e8961f; transform: translateY(-1px); }
+  .btn-primary:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+  .btn-export {
+    background: var(--success);
+    color: #000;
+  }
+
+  .btn-export:hover { background: #2ebd87; transform: translateY(-1px); }
+
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 4px;
+    height: 4px;
+    margin: 16px 0;
+    overflow: hidden;
+    display: none;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  .log-box {
+    background: #0a0c11;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 11px;
+    color: var(--muted);
+    max-height: 140px;
+    overflow-y: auto;
+    display: none;
+    line-height: 1.8;
+    margin-top: 12px;
+  }
+
+  .log-box .log-ok { color: var(--success); }
+  .log-box .log-warn { color: var(--accent); }
+  .log-box .log-info { color: var(--accent2); }
+
+  .results-section {
+    display: none;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .stat-lbl {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .table-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .table-header span {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .table-scroll { overflow-x: auto; max-height: 320px; overflow-y: auto; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  thead th {
+    background: #1a1f2e;
+    padding: 10px 14px;
+    text-align: left;
+    color: var(--muted);
+    font-weight: 500;
+    white-space: nowrap;
+    position: sticky; top: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr { border-bottom: 1px solid #1c2030; }
+  tbody tr:hover { background: #1a1f2e; }
+  tbody td { padding: 9px 14px; white-space: nowrap; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  .badge-email { background: rgba(79,209,197,0.15); color: var(--accent2); }
+  .badge-phone { background: rgba(245,166,35,0.15); color: var(--accent); }
+  .badge-both { background: rgba(52,211,153,0.15); color: var(--success); }
+  .badge-na { background: rgba(107,114,128,0.15); color: var(--muted); }
+  .badge-cert { background: rgba(167,139,250,0.2); color: #a78bfa; }
+  .badge-tier1 { background: rgba(52,211,153,0.15); color: var(--success); border: 1px solid rgba(52,211,153,0.3); }
+  .badge-tier2 { background: rgba(245,166,35,0.15); color: var(--accent); border: 1px solid rgba(245,166,35,0.3); }
+  .badge-tier3 { background: rgba(107,114,128,0.15); color: var(--muted); border: 1px solid rgba(107,114,128,0.3); }
+
+  .salary-tag {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .salary-tag.available { color: var(--success); }
+  .salary-tag.na { color: var(--muted); }
+
+  .search-bar {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    outline: none;
+    margin-bottom: 16px;
+  }
+
+  .search-bar:focus { border-color: var(--accent2); }
+
+  .match-breakdown {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+  }
+
+  .match-pill {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 10px; color: var(--muted);
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">💰</div>
+  <div class="header-text">
+    <h1>Salary Enricher</h1>
+    <p>Match L1 leads with salary data from pre-workshop & certificate forms</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Upload Steps -->
+  <div class="step-grid">
+    <!-- L1 Leads -->
+    <div class="step-card" id="card-l1">
+      <div class="step-num">Step 01</div>
+      <div class="step-title">L1 Leads Data</div>
+      <div class="step-desc">Workshop attendance file with Name, Email, Phone, OTO_Type, Paid etc.</div>
+      <label>
+        <input type="file" id="file-l1" accept=".csv,.xlsx,.xls">
+        <div class="upload-area" id="ua-l1">📂 Click to upload</div>
+      </label>
+      <div class="step-status idle" id="status-l1">⬜ Not uploaded</div>
+    </div>
+
+    <!-- Pre WS Form -->
+    <div class="step-card" id="card-pre">
+      <div class="step-num">Step 02</div>
+      <div class="step-title">Pre-Workshop Form</div>
+      <div class="step-desc">Registration form with Email (col B & D), Phone (col E), Salary (col L).</div>
+      <label>
+        <input type="file" id="file-pre" accept=".csv,.xlsx,.xls">
+        <div class="upload-area" id="ua-pre">📂 Click to upload</div>
+      </label>
+      <div class="step-status idle" id="status-pre">⬜ Not uploaded</div>
+    </div>
+
+    <!-- Certificate Form -->
+    <div class="step-card" id="card-cert">
+      <div class="step-num">Step 03</div>
+      <div class="step-title">Certificate Form</div>
+      <div class="step-desc">Post-workshop feedback form with Email (col B), Phone (col C), Salary (col H).</div>
+      <label>
+        <input type="file" id="file-cert" accept=".csv,.xlsx,.xls">
+        <div class="upload-area" id="ua-cert">📂 Click to upload</div>
+      </label>
+      <div class="step-status idle" id="status-cert">⬜ Not uploaded</div>
+    </div>
+  </div>
+
+  <!-- Run Section -->
+  <div class="run-section">
+    <h2>⚙️ Match & Enrich</h2>
+    <p>
+      Priority: Email match (pre-ws) → Phone match (pre-ws) → Email match (cert) → Phone match (cert)<br>
+      Phone numbers are auto-cleaned — handles +91, dashes, spaces, country codes.
+    </p>
+    <button class="btn btn-primary" id="btn-run" disabled onclick="runEnrichment()">
+      ▶ Run Enrichment
+    </button>
+    <div class="progress-bar-wrap" id="progress-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="log-box" id="log-box"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-section" id="results-section">
+    <div class="stats-row" id="stats-row"></div>
+
+    <div class="match-breakdown" id="match-breakdown"></div>
+
+    <input type="text" class="search-bar" id="search-bar" placeholder="🔍 Search by name, email, phone, or city..." oninput="filterTable()">
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <span>Enriched Leads</span>
+        <button class="btn btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+      <div class="table-scroll">
+        <table id="result-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Age</th>
+              <th>OTO Type</th>
+              <th>Attended</th>
+              <th>L2 Paid</th>
+              <th>City</th>
+              <th>Tier</th>
+              <th>Salary Range</th>
+              <th>Matched Via</th>
+            </tr>
+          </thead>
+          <tbody id="result-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+let dataL1 = [], dataPre = [], dataCert = [];
+let enrichedData = [], filteredData = [];
+
+// ─── File Readers ──────────────────────────────────────────────
+async function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const wb = XLSX.read(e.target.result, { type: 'binary' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      resolve(data);
+    };
+    reader.onerror = reject;
+    reader.readAsBinaryString(file);
+  });
+}
+
+function setupUpload(inputId, uaId, statusId, cardId, label, onLoad) {
+  const inp = document.getElementById(inputId);
+  const ua = document.getElementById(uaId);
+  const st = document.getElementById(statusId);
+  const card = document.getElementById(cardId);
+
+  inp.addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const data = await readFile(file);
+      ua.textContent = `✅ ${file.name}`;
+      st.textContent = `✅ ${data.length} rows loaded`;
+      st.className = 'step-status loaded';
+      card.classList.add('loaded');
+      onLoad(data);
+      checkReady();
+    } catch(err) {
+      st.textContent = `❌ Error reading file`;
+      st.className = 'step-status idle';
+    }
+  });
+
+  // drag-drop
+  ua.addEventListener('dragover', e => { e.preventDefault(); ua.classList.add('dragover'); });
+  ua.addEventListener('dragleave', () => ua.classList.remove('dragover'));
+  ua.addEventListener('drop', e => {
+    e.preventDefault(); ua.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (!file) return;
+    const dt = new DataTransfer(); dt.items.add(file);
+    inp.files = dt.files;
+    inp.dispatchEvent(new Event('change'));
+  });
+}
+
+setupUpload('file-l1', 'ua-l1', 'status-l1', 'card-l1', 'L1', d => dataL1 = d);
+setupUpload('file-pre', 'ua-pre', 'status-pre', 'card-pre', 'Pre', d => dataPre = d);
+setupUpload('file-cert', 'ua-cert', 'status-cert', 'card-cert', 'Cert', d => dataCert = d);
+
+function checkReady() {
+  const btn = document.getElementById('btn-run');
+  btn.disabled = !(dataL1.length && dataPre.length && dataCert.length);
+}
+
+// ─── Phone Cleaning ────────────────────────────────────────────
+function cleanPhone(raw) {
+  if (!raw) return '';
+  let s = String(raw).replace(/[\s\-\(\)\.]/g, '');
+  // remove leading +
+  s = s.replace(/^\+/, '');
+  // remove country code 91 if 12 digits starting with 91
+  if (s.length === 12 && s.startsWith('91')) s = s.slice(2);
+  if (s.length === 11 && s.startsWith('0')) s = s.slice(1);
+  return s.slice(-10); // last 10 digits
+}
+
+function cleanEmail(e) {
+  return String(e || '').toLowerCase().trim();
+}
+
+// ─── Build Lookup Maps ─────────────────────────────────────────
+// ─── City Tier Classification ──────────────────────────────────
+// Cities are matched fuzzily — handles typos, "City, State" format, casing,
+// punctuation. Anything not in T1/T2 falls back to T3.
+const T1_CITIES = [
+  'delhi', 'mumbai', 'kolkata', 'chennai', 'bengaluru', 'hyderabad',
+  'pune', 'ahmedabad', 'gurugram', 'gurgao', 'new delhi', 'banglore',
+  'gurgaon', 'bangalore', 'dilli', 'chandigarh'
+];
+const T2_CITIES = [
+  'agra','ajmer','aligarh','allahabad','amravati','amaravati','amritsar','asansol',
+  'aurangabad','bareilly','belgaum','bhavnagar','bhiwandi','bhopal',
+  'bhubaneswar','bikaner','bokaro steel city','cuttack','dhanbad','dehradun',
+  'durgapur','durg bhilai nagar','erode','firozabad','faridabad','ghaziabad',
+  'gorakhpur','gwalior','guntur','guwahati','gulbarga','kalaburagi',
+  'hubli dharwad','indore','jabalpur','jaipur','jalandhar','jamshedpur',
+  'jammu','jhansi','jodhpur','kanpur','kannur','kolhapur','kochi','kollam',
+  'kozhikode','kota','lucknow','ludhiana','madurai','malegaon','mangalore',
+  'meerut','moradabad','mysuru','nagpur','nanded waghala','nashik','nellore',
+  'noida','patna','puducherry','raipur','rajkot','ranchi','raurkela','salem',
+  'sangli','siliguri','solapur','srinagar','surat','thiruvananthapuram',
+  'thrissur','tiruchirappalli','tiruppur','ujjain','vadodara','vasai virar',
+  'varanasi','vijayawada','visakhapatnam','warangal','prayagraj','tatanagar',
+  'shimla','itanagar','dispur','panaji','gandhinagar','imphal','shillong',
+  'aizawl','kohima','gangtok','agartala','port blair','daman','leh','kavaratti'
+];
+const T1_SET = new Set(T1_CITIES);
+const T2_SET = new Set(T2_CITIES);
+
+function normalizeCity(s) {
+  return String(s || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z\s]/g, ' ')   // hyphens, commas, parens, etc → space
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Damerau-Levenshtein distance (counts transpositions like "banaglore" → "bangalore" as 1)
+function damLev(a, b) {
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  const dp = Array.from({length: m+1}, () => new Array(n+1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i-1] === b[j-1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost);
+      if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) {
+        dp[i][j] = Math.min(dp[i][j], dp[i-2][j-2]+1);
+      }
+    }
+  }
+  return dp[m][n];
+}
+
+function classifyCity(raw) {
+  if (!raw) return null;
+  const n = normalizeCity(raw);
+  if (!n) return null;
+
+  // 1. Exact match on the full normalized string
+  if (T1_SET.has(n)) return 'T1';
+  if (T2_SET.has(n)) return 'T2';
+
+  // 2. Token-by-token exact match (handles "Mumbai, Maharashtra", "from Bangalore")
+  const tokens = n.split(' ').filter(t => t.length >= 3);
+  for (const t of tokens) {
+    if (T1_SET.has(t)) return 'T1';
+    if (T2_SET.has(t)) return 'T2';
+  }
+
+  // 3. Fuzzy match — try full string AND each token against every tier city,
+  //    accept best hit with similarity ≥ 0.82
+  const candidates = [n, ...tokens];
+  let bestTier = null, bestSim = 0.82;
+  const scan = (list, tag) => {
+    for (const cand of candidates) {
+      if (cand.length < 4) continue;  // too short to fuzzy-match reliably
+      for (const c of list) {
+        if (Math.abs(cand.length - c.length) > 3) continue;
+        const d = damLev(cand, c);
+        const sim = 1 - d / Math.max(cand.length, c.length);
+        if (sim > bestSim) { bestSim = sim; bestTier = tag; }
+      }
+    }
+  };
+  scan(T1_CITIES, 'T1');
+  scan(T2_CITIES, 'T2');
+
+  return bestTier || 'T3';
+}
+
+// ─── Header-Based Column Detection ─────────────────────────────
+// Finds which column in a sheet contains city data by inspecting header text,
+// so the tool isn't tied to a fixed column position.
+function findCityColumn(data) {
+  if (!data || !data.length) return -1;
+  const keys = Object.keys(data[0]);
+  // Priority 1: header is exactly "city" (case-insensitive)
+  for (let i = 0; i < keys.length; i++) {
+    if (/^\s*city\s*$/i.test(keys[i])) return i;
+  }
+  // Priority 2: header contains "city" as a word
+  for (let i = 0; i < keys.length; i++) {
+    if (/\bcity\b/i.test(keys[i])) return i;
+  }
+  // Priority 3: location/town/residence-style headers
+  for (let i = 0; i < keys.length; i++) {
+    if (/\b(location|town|residence|place)\b/i.test(keys[i])) return i;
+  }
+  return -1;
+}
+
+// ─── Unified Record Lookup ─────────────────────────────────────
+// Cascades through Pre-WS email → Pre-WS phone → Cert email → Cert phone,
+// independently filling salary and city from whichever source has them first.
+function lookupRecord(email, phone, preMaps, certMaps) {
+  let salary = '', city = '', via = 'none';
+  const sources = [
+    { rec: email ? preMaps.emailMap[email]  : null, tag: 'pre-email'  },
+    { rec: phone ? preMaps.phoneMap[phone]  : null, tag: 'pre-phone'  },
+    { rec: email ? certMaps.emailMap[email] : null, tag: 'cert-email' },
+    { rec: phone ? certMaps.phoneMap[phone] : null, tag: 'cert-phone' },
+  ];
+  for (const { rec, tag } of sources) {
+    if (!rec) continue;
+    if (!salary && rec.salary) { salary = rec.salary; via = tag; }
+    if (!city && rec.city) city = rec.city;
+    if (salary && city) break;
+  }
+  return { salary, city, via };
+}
+
+function buildPreMaps(data) {
+  const emailMap = {};
+  const phoneMap = {};
+  const cityCol = findCityColumn(data);
+  if (cityCol >= 0) {
+    log(`Pre-WS city column detected: "${Object.keys(data[0])[cityCol]}"`, 'info');
+  } else {
+    log(`Pre-WS: no city column found (city analysis will skip this source)`, 'warn');
+  }
+  data.forEach(row => {
+    const vals = Object.values(row);
+    // email: col B (index 1) and col D (index 3)
+    const email1 = cleanEmail(vals[1]);
+    const email2 = cleanEmail(vals[3]);
+    // salary: col L (index 11)
+    const salary = String(vals[11] || '').trim();
+    const city = cityCol >= 0 ? String(vals[cityCol] || '').trim() : '';
+    if (!salary && !city) return;
+    const rec = { salary, city };
+
+    if (email1) emailMap[email1] = rec;
+    if (email2) emailMap[email2] = rec;
+
+    // phone: col E (index 4)
+    const phone = cleanPhone(vals[4]);
+    if (phone) phoneMap[phone] = rec;
+  });
+  return { emailMap, phoneMap };
+}
+
+function buildCertMaps(data) {
+  const emailMap = {};
+  const phoneMap = {};
+  const cityCol = findCityColumn(data);
+  if (cityCol >= 0) {
+    log(`Certificate city column detected: "${Object.keys(data[0])[cityCol]}"`, 'info');
+  } else {
+    log(`Certificate: no city column found`, 'warn');
+  }
+  data.forEach(row => {
+    const vals = Object.values(row);
+    // email: col B (index 1), phone: col C (index 2), salary: col H (index 7)
+    const email = cleanEmail(vals[1]);
+    const phone = cleanPhone(vals[2]);
+    const salary = String(vals[7] || '').trim();
+    const city = cityCol >= 0 ? String(vals[cityCol] || '').trim() : '';
+    if (!salary && !city) return;
+    const rec = { salary, city };
+    if (email) emailMap[email] = rec;
+    if (phone) phoneMap[phone] = rec;
+  });
+  return { emailMap, phoneMap };
+}
+
+// ─── Logging ───────────────────────────────────────────────────
+function log(msg, type = 'info') {
+  const box = document.getElementById('log-box');
+  box.style.display = 'block';
+  box.innerHTML += `<div class="log-${type}">› ${msg}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function setProgress(pct) {
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+// ─── Main Enrichment ───────────────────────────────────────────
+async function runEnrichment() {
+  document.getElementById('log-box').innerHTML = '';
+  document.getElementById('log-box').style.display = 'block';
+  document.getElementById('results-section').style.display = 'none';
+
+  log(`Processing ${dataL1.length} L1 leads...`, 'info');
+  setProgress(10);
+  await sleep(50);
+
+  const preMaps = buildPreMaps(dataPre);
+  const certMaps = buildCertMaps(dataCert);
+  setProgress(30);
+  log(`Pre-WS map: ${Object.keys(preMaps.emailMap).length} emails, ${Object.keys(preMaps.phoneMap).length} phones`, 'ok');
+  log(`Cert map: ${Object.keys(certMaps.emailMap).length} emails, ${Object.keys(certMaps.phoneMap).length} phones`, 'ok');
+  await sleep(50);
+
+  let matchEmail = 0, matchPhone = 0, matchCertEmail = 0, matchCertPhone = 0, noMatch = 0;
+
+  enrichedData = dataL1.map((row, i) => {
+    const vals = Object.values(row);
+    const keys = Object.keys(row);
+
+    // L1 columns: Name(0), Email(1), Phone(2), Age(3), Amount(4), OTO_Type(5), Date(6), Time_in_Session(7), Paid(8)
+    const name = vals[0] || '';
+    const email = cleanEmail(vals[1]);
+    const phone = cleanPhone(vals[2]);
+    const age = vals[3] || '';
+    const amount = vals[4] || '';
+    const otoType = vals[5] || '';
+    const date = vals[6] || '';
+    const timeInSession = vals[7] !== undefined && vals[7] !== '' ? vals[7] : 0;
+    const paid = vals[8] || '';
+
+    let salary = '';
+    let matchedVia = '';
+    let city = '';
+
+    // Single cascade fills salary + city independently from priority sources
+    const lookup = lookupRecord(email, phone, preMaps, certMaps);
+    city = lookup.city;
+    if (lookup.salary) {
+      salary = lookup.salary;
+      matchedVia = lookup.via;
+      switch (matchedVia) {
+        case 'pre-email':  matchEmail++;     break;
+        case 'pre-phone':  matchPhone++;     break;
+        case 'cert-email': matchCertEmail++; break;
+        case 'cert-phone': matchCertPhone++; break;
+      }
+    } else {
+      salary = 'Data Not Available';
+      matchedVia = 'none';
+      noMatch++;
+    }
+
+    const cityTier = classifyCity(city) || '';
+
+    return {
+      name, email: vals[1] || '', phone: vals[2] || '', age, amount, otoType,
+      date, timeInSession,
+      attended: parseInt(timeInSession) > 0 ? 'Yes' : 'No',
+      paid, city, cityTier, salary, matchedVia
+    };
+  });
+
+  setProgress(80);
+  log(`✅ Email match (Pre-WS): ${matchEmail}`, 'ok');
+  log(`✅ Phone match (Pre-WS): ${matchPhone}`, 'ok');
+  log(`✅ Email match (Cert): ${matchCertEmail}`, 'ok');
+  log(`✅ Phone match (Cert): ${matchCertPhone}`, 'ok');
+  log(`⚠ No match: ${noMatch}`, 'warn');
+  await sleep(100);
+  setProgress(100);
+
+  renderResults(matchEmail, matchPhone, matchCertEmail, matchCertPhone, noMatch);
+}
+
+function renderResults(matchEmail, matchPhone, matchCertEmail, matchCertPhone, noMatch) {
+  const total = enrichedData.length;
+  const totalMatched = total - noMatch;
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-box"><div class="stat-val">${total}</div><div class="stat-lbl">Total Leads</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--success)">${totalMatched}</div><div class="stat-lbl">Salary Found</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--accent)">${noMatch}</div><div class="stat-lbl">Not Available</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--accent2)">${Math.round(totalMatched/total*100)}%</div><div class="stat-lbl">Match Rate</div></div>
+  `;
+
+  document.getElementById('match-breakdown').innerHTML = `
+    <div class="match-pill"><div class="dot" style="background:var(--accent2)"></div>${matchEmail} via Pre-WS email</div>
+    <div class="match-pill"><div class="dot" style="background:var(--accent)"></div>${matchPhone} via Pre-WS phone</div>
+    <div class="match-pill"><div class="dot" style="background:#a78bfa"></div>${matchCertEmail} via Cert email</div>
+    <div class="match-pill"><div class="dot" style="background:#f87171"></div>${matchCertPhone} via Cert phone</div>
+    <div class="match-pill"><div class="dot" style="background:var(--muted)"></div>${noMatch} not found</div>
+  `;
+
+  filteredData = [...enrichedData];
+  renderTable();
+
+  document.getElementById('results-section').style.display = 'block';
+}
+
+function renderTable() {
+  const tbody = document.getElementById('result-body');
+  tbody.innerHTML = filteredData.map((r, i) => {
+    const viaBadge = {
+      'pre-email': `<span class="badge badge-email">Pre Email</span>`,
+      'pre-phone': `<span class="badge badge-phone">Pre Phone</span>`,
+      'cert-email': `<span class="badge badge-cert">Cert Email</span>`,
+      'cert-phone': `<span class="badge badge-phone">Cert Phone</span>`,
+      'none': `<span class="badge badge-na">—</span>`,
+      'both': `<span class="badge badge-both">Both</span>`,
+    }[r.matchedVia] || '';
+
+    const salaryClass = r.salary === 'Data Not Available' ? 'na' : 'available';
+
+    const tierBadge = {
+      'T1': `<span class="badge badge-tier1">T1</span>`,
+      'T2': `<span class="badge badge-tier2">T2</span>`,
+      'T3': `<span class="badge badge-tier3">T3</span>`,
+    }[r.cityTier] || `<span style="color:var(--muted)">—</span>`;
+    const cityDisplay = r.city || `<span style="color:var(--muted)">—</span>`;
+
+    return `<tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td>${r.name}</td>
+      <td style="color:var(--muted);font-size:10px">${r.email}</td>
+      <td style="color:var(--muted);font-size:10px">${r.phone}</td>
+      <td>${r.age}</td>
+      <td>${r.otoType}</td>
+      <td style="color:${r.attended==='Yes'?'var(--success)':'var(--muted)'}">${r.attended}</td>
+      <td style="color:${r.paid==='Paid'?'var(--success)':'var(--muted)'}">${r.paid}</td>
+      <td>${cityDisplay}</td>
+      <td>${tierBadge}</td>
+      <td><span class="salary-tag ${salaryClass}">${r.salary}</span></td>
+      <td>${viaBadge}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTable() {
+  const q = document.getElementById('search-bar').value.toLowerCase();
+  filteredData = enrichedData.filter(r =>
+    r.name.toLowerCase().includes(q) ||
+    r.email.toLowerCase().includes(q) ||
+    r.phone.includes(q) ||
+    (r.city || '').toLowerCase().includes(q)
+  );
+  renderTable();
+}
+
+// ─── Salary Bucket Classification ──────────────────────────────
+// Maps a free-text salary string to one of 7 buckets, or null if it can't be classified.
+// Handles: "2-5 LPA", "Less than 2 LPA", "More than 18 LPA", "18+ LPA", "<2", "2 to 5",
+// and rupee-amount forms like "2,00,000-5,00,000".
+function classifySalary(raw) {
+  if (!raw) return null;
+  const s = String(raw).toLowerCase().trim();
+  if (!s || s === 'data not available') return null;
+
+  // Strip commas (e.g. "2,00,000")
+  const cleaned = s.replace(/,/g, '');
+
+  // Pull numbers out; if a number is >= 1L treat it as rupee-amount and convert to LPA
+  let nums = (cleaned.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  nums = nums.map(n => n >= 100000 ? n / 100000 : n);
+
+  // "18+", "more than 18", "above 18"
+  if (/\d+\s*\+/.test(cleaned) || s.includes('more than') || s.includes('above')) {
+    const n = nums.length ? nums[0] : 18;
+    if (n >= 18) return '18plus';
+    if (n >= 15) return '15-18';
+    if (n >= 12) return '12-15';
+    if (n >= 8)  return '8-12';
+    if (n >= 5)  return '5-8';
+    return '2-5';
+  }
+
+  // "less than 2", "below 2", "<2"
+  if (s.includes('less than') || s.includes('below') || s.includes('<')) {
+    const n = nums.length ? nums[0] : 2;
+    if (n <= 2) return 'lt2';
+    if (n <= 5) return '2-5';
+    if (n <= 8) return '5-8';
+    if (n <= 12) return '8-12';
+    if (n <= 15) return '12-15';
+    return '15-18';
+  }
+
+  // Range like "2-5" or "2 to 5"
+  if (nums.length >= 2) {
+    const low = nums[0];
+    if (low < 2)  return 'lt2';
+    if (low < 5)  return '2-5';
+    if (low < 8)  return '5-8';
+    if (low < 12) return '8-12';
+    if (low < 15) return '12-15';
+    if (low < 18) return '15-18';
+    return '18plus';
+  }
+
+  // Single number
+  if (nums.length === 1) {
+    const n = nums[0];
+    if (n < 2)  return 'lt2';
+    if (n < 5)  return '2-5';
+    if (n < 8)  return '5-8';
+    if (n < 12) return '8-12';
+    if (n < 15) return '12-15';
+    if (n < 18) return '15-18';
+    return '18plus';
+  }
+
+  return null;
+}
+
+// ─── Summary Builder ───────────────────────────────────────────
+// Produces a 2-row AOA (header + one data row) matching the "A/c to data available" sheet.
+function buildSalarySummary() {
+  const total = enrichedData.length;
+  const keys = ['lt2', '2-5', '5-8', '8-12', '12-15', '15-18', '18plus'];
+  const inBucket = Object.fromEntries(keys.map(k => [k, 0]));
+  const attended = Object.fromEntries(keys.map(k => [k, 0]));
+  const paid     = Object.fromEntries(keys.map(k => [k, 0]));
+  let dataAvailable = 0;
+  let unclassified  = 0;
+
+  enrichedData.forEach(r => {
+    const bucket = classifySalary(r.salary);
+    if (!bucket) {
+      if (r.salary && r.salary !== 'Data Not Available') unclassified++;
+      return;
+    }
+    dataAvailable++;
+    inBucket[bucket]++;
+    if (r.attended === 'Yes') attended[bucket]++;
+    if (String(r.paid).toLowerCase().trim() === 'paid') paid[bucket]++;
+  });
+
+  if (unclassified > 0) {
+    log(`⚠ ${unclassified} salary value(s) couldn't be classified into a bucket — check source data format`, 'warn');
+  }
+
+  const pct = (num, denom) => denom ? (num / denom * 100).toFixed(2) + '%' : '0.00%';
+
+  const headers = [
+    'Total Leads', 'Data available', 'Form filling %',
+    'No. of people having < 2LPA',
+    'No. of people having 2-5 LPA',
+    'No. of people having 5-8 LPA',
+    'No. of people having 8-12 LPA',
+    'No. of people having 12-15 LPA',
+    'No. of people having 15-18 LPA',
+    'No. of people having 18+ LPA',
+    'Percentage of people having <2LPA',
+    'Percentage of people having 2-5 LPA',
+    'Percentage of people having 5-8 LPA',
+    'Percentage of people having 8-12 LPA',
+    'Percentage of people having 12-15 LPA',
+    'Percentage of people having 15-18 LPA',
+    'Percentage of people having 18+ LPA',
+    'No. of people from <2 LPA who attended the session',
+    'No. of people from 2-5 LPA who attended the session',
+    'No. of people from 5-8 LPA who attended the session',
+    'No. of people from 8-12 LPA who attended the session',
+    'No. of people from 12-15 LPA who attended the session',
+    'No. of people from 15-18 LPA who attended the session',
+    'No. of people from 18+ LPA who attended the session',
+    'Percentage of people from <2 LPA who attended the session',
+    'Percentage of people from 2-5 LPA who attended the session',
+    'Percentage of people from 5-8 LPA who attended the session',
+    'Percentage of people from 8-12 LPA who attended the session',
+    'Percentage of people from 12-15 LPA who attended the session',
+    'Percentage of people from 15-18 LPA who attended the session',
+    'Percentage of people from 18+ LPA who attended the session',
+    'No. of people converted in L2 from <2 LPA',
+    'No. of people converted in L2 from 2-5 LPA',
+    'No. of people converted in L2 from 5-8 LPA',
+    'No. of people converted in L2 from 8-12 LPA',
+    'No. of people converted in L2 from 12-15 LPA',
+    'No. of people converted in L2 from 15-18 LPA',
+    'No. of people converted in L2 from 18+ LPA',
+    'Percentage of people converted from <2 LPA data',
+    'Percentage of people converted from 2-5 LPA data',
+    'Percentage of people converted from 5-8 LPA data',
+    'Percentage of people converted from 8-12 LPA data',
+    'Percentage of people converted from 12-15 LPA data',
+    'Percentage of people converted from 15-18 LPA data',
+    'Percentage of people converted from 18+ LPA data',
+  ];
+
+  const row = [
+    total,
+    dataAvailable,
+    pct(dataAvailable, total),
+    ...keys.map(k => inBucket[k]),
+    ...keys.map(k => pct(inBucket[k], dataAvailable)),
+    ...keys.map(k => attended[k]),
+    ...keys.map(k => pct(attended[k], inBucket[k])),
+    ...keys.map(k => paid[k]),
+    ...keys.map(k => pct(paid[k], inBucket[k])),
+  ];
+
+  return [headers, row];
+}
+
+// ─── City Tier Summary Builder ─────────────────────────────────
+function buildCitySummary() {
+  const total = enrichedData.length;
+  const tiers = ['T1', 'T2', 'T3'];
+  const inTier   = { T1:0, T2:0, T3:0 };
+  const attended = { T1:0, T2:0, T3:0 };
+  const paid     = { T1:0, T2:0, T3:0 };
+  let cityAvailable = 0;
+
+  enrichedData.forEach(r => {
+    if (!r.cityTier) return;   // no city → not counted
+    cityAvailable++;
+    inTier[r.cityTier]++;
+    if (r.attended === 'Yes') attended[r.cityTier]++;
+    if (String(r.paid).toLowerCase().trim() === 'paid') paid[r.cityTier]++;
+  });
+
+  const pct = (num, denom) => denom ? (num / denom * 100).toFixed(2) + '%' : '0.00%';
+
+  const headers = [
+    'Total Leads', 'City Data Available', 'City Filling %',
+    'No. of people in Tier 1', 'No. of people in Tier 2', 'No. of people in Tier 3',
+    'Percentage in Tier 1', 'Percentage in Tier 2', 'Percentage in Tier 3',
+    'No. attended from Tier 1', 'No. attended from Tier 2', 'No. attended from Tier 3',
+    'Attendance % Tier 1', 'Attendance % Tier 2', 'Attendance % Tier 3',
+    'No. converted in L2 from Tier 1', 'No. converted in L2 from Tier 2', 'No. converted in L2 from Tier 3',
+    'Conversion % Tier 1', 'Conversion % Tier 2', 'Conversion % Tier 3',
+  ];
+
+  const row = [
+    total, cityAvailable, pct(cityAvailable, total),
+    ...tiers.map(t => inTier[t]),
+    ...tiers.map(t => pct(inTier[t], cityAvailable)),
+    ...tiers.map(t => attended[t]),
+    ...tiers.map(t => pct(attended[t], inTier[t])),
+    ...tiers.map(t => paid[t]),
+    ...tiers.map(t => pct(paid[t], inTier[t])),
+  ];
+
+  return [headers, row];
+}
+
+// ─── Export (xlsx with two sheets) ─────────────────────────────
+// Note: Excel forbids these characters in sheet names: \ / : ? * [ ]
+// "A/c to data available" → "As per data available" (same meaning, legal name)
+function exportCSV() {
+  try {
+    // Sheet 1 — detailed enriched leads
+    // Original L1 columns preserved in order, then derived columns appended
+    const rows = [
+      ['Name','Email','Phone','Age','Amount','OTO_Type','Date','Time_in_Session','Paid','Attended','City','City_Tier','Salary_Range','Matched_Via'],
+      ...enrichedData.map(r => [r.name, r.email, r.phone, r.age, r.amount, r.otoType, r.date, r.timeInSession, r.paid, r.attended, r.city, r.cityTier, r.salary, r.matchedVia])
+    ];
+    const ws1 = XLSX.utils.aoa_to_sheet(rows);
+
+    // Sheet 2 — salary-bucket summary
+    const summary = buildSalarySummary();
+    const ws2 = XLSX.utils.aoa_to_sheet(summary);
+
+    // Sheet 3 — city tier breakdown
+    const citySummary = buildCitySummary();
+    const ws3 = XLSX.utils.aoa_to_sheet(citySummary);
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws1, 'Enriched Leads');
+    XLSX.utils.book_append_sheet(wb, ws2, 'As per data available');
+    XLSX.utils.book_append_sheet(wb, ws3, 'City Tier Breakdown');
+    XLSX.writeFile(wb, 'salary_enriched_leads.xlsx');
+    log('✅ Exported salary_enriched_leads.xlsx (3 sheets)', 'ok');
+  } catch (err) {
+    log(`❌ Export failed: ${err.message}`, 'warn');
+    console.error('Export error:', err);
+  }
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>
